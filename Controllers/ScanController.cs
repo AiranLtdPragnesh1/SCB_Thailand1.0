@@ -10,6 +10,7 @@ namespace ICS_Thailand.Controllers
         {
             _context = context;
         }
+
         public IActionResult Scan()
         {
             return View();
