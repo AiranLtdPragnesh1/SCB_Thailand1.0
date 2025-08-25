@@ -1,0 +1,471 @@
+﻿@{
+	ViewBag.Title = "ManageLocation";
+}
+
+
+
+
+<style>
+	.btn-custom {
+		width: 150px;
+		padding: 10px;
+	}
+
+	/*     .box-container {
+			border: 2px solid #ccc;
+			padding: 20px;
+			background-color: #f9f9f9;
+			border-radius: 8px;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+			margin: 20px 0;
+			width: 500px;
+		} */
+
+	.box-container {
+		display: flex;
+		justify-content: space-between;
+		border: 2px solid #ccc;
+		padding: 20px;
+		background-color: #f9f9f9;
+		border-radius: 8px;
+		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+		margin: 20px 0;
+		width: 100%;
+	}
+
+	.left, .right {
+		width: 48%;
+	}
+
+	.dataTables_length, .dataTables_filter {
+		float: left !important;
+		margin-bottom: 1%;
+	}
+
+	table.dataTable tbody tr {
+		border-bottom: 1px solid black;
+	}
+
+	table.dataTable thead th {
+		background-color: #4B49AC;
+		color: white;
+		font-size: 14px;
+		border: 1px solid #ffffff;
+	}
+
+	/* table.dataTable tbody tr {
+					border-bottom: 1px solid black;
+				} */
+
+	table.dataTable td {
+		border: 1px solid #4B49AC;
+		background-color: white;
+		padding: 2px 4px !important;
+		font-size: 14px; /* Smaller body font */
+		color: black;
+		/* 	max-width: 100px; */
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+
+
+</style>
+
+
+<div class="main-content">
+	<div class="box-container">
+		<div class="left">
+			<input type="hidden" id="LocationId" name="LocationId" />
+			<label class="control-label col-md-4"><b>Location Name :</b></label>
+			<input type="text" id="locationName" name="locationName" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Hub Location Name :</b></label>
+			<input type="text" id="hublocationName" name="hublocationName" onchange="ValidateHubLocationName()" required />
+			<span style="color:red;font-size:13px;" id="hublocationmess" name="hublocationmess"></span>
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Location Code :</b></label>
+			<input type="text" id="locationCode" name="locationCode" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>CHM Code :</b></label>
+			<input type="text" id="chmCode" name="chmCode" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Vendor Name :</b></label>
+			<input type="text" id="vendorName" name="vendorName" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Hub Location ID :</b></label>
+			<input type="text" id="hubLocationId" name="hubLocationId" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Truncating Rout No :</b></label>
+			<input type="text" id="truncatingRoutNo" name="truncatingRoutNo" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>IFSC Code :</b></label>
+			<input type="text" id="ifscCode" name="ifscCode" required />
+		</div>
+		<div class="right">
+			<label class="control-label col-md-4"><b>Clearing Type GEFU :</b></label>
+			<input type="text" id="clearingTypeGeFu" name="clearingTypeGeFu" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Clearing Type XML :</b></label>
+			<input type="text" id="clearingTypeXML" name="clearingTypeXML" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Transaction Branch :</b></label>
+			<input type="text" id="transactionBranch" name="transactionBranch" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Trance Mne :</b></label>
+			<input type="text" id="tranceMne" name="tranceMne" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>First Three Digits :</b></label>
+			<input type="text" id="firstThreeDigits" name="firstThreeDigits" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Last Three Digits :</b></label>
+			<input type="text" id="lastThreeDigits" name="lastThreeDigits" required />
+			<br /> <br />
+			<label class="control-label col-md-4"><b>Transfer Code :</b></label>
+			<input type="text" id="transfercode" name="transfercode" required />
+		</div>
+	</div>
+	<button type="button" class="btn btn-primary btn-custom" id="BtnLocation" onclick="AddLocation()">Update</button>
+	<br /><br />
+	<table id="LocationTbl" class="display" cellspacing="0" border="1" style="width: 80%;">
+	</table>
+
+</div>
+
+
+<script>
+
+		  document.addEventListener("DOMContentLoaded", function () {
+
+				  document.getElementById("locationName").focus();
+					// Manually target input fields by ID
+						  const input1 = document.getElementById("locationName");
+						  const input2 = document.getElementById("hublocationName");
+						  const input3 = document.getElementById("locationCode");
+						  const input4 = document.getElementById("chmCode");
+						  const input5 = document.getElementById("vendorName");
+						  const input6 = document.getElementById("hubLocationId");
+						  const input7 = document.getElementById("truncatingRoutNo");
+						  const input8 = document.getElementById("ifscCode");
+						  const input9 = document.getElementById("clearingTypeGeFu");
+						  const input10 = document.getElementById("clearingTypeXML");
+						  const input11 = document.getElementById("transactionBranch");
+						  const input12 = document.getElementById("tranceMne");
+						  const input13 = document.getElementById("firstThreeDigits");
+						  const input14 = document.getElementById("lastThreeDigits");
+						  const input15 = document.getElementById("transfercode");
+						  const input16 = document.getElementById("BtnLocation");
+
+					// Focus control logic
+					input1.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input2.focus();  // Focus the next input
+						}
+					});
+
+					input2.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input3.focus();  // Focus the next input
+						}
+					});
+
+					input3.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input4.focus();  // Focus the next input
+						}
+					});
+
+					input4.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input5.focus();  // Focus the next input
+						}
+					});
+
+					input5.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input6.focus();
+						}
+					});
+					input6.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input7.focus();
+						}
+					});
+					input7.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input8.focus();
+						}
+					});
+					input8.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input9.focus();
+						}
+					});
+					input9.addEventListener("keydown", function (event) {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							input10.focus();
+						}
+					});
+					input10.addEventListener("keydown", function (event) {
+					if (event.key === "Enter") {
+						event.preventDefault();
+						input11.focus();
+					}
+				   });
+					input11.addEventListener("keydown", function (event) {
+					if (event.key === "Enter") {
+						event.preventDefault();
+						input12.focus();
+					}
+				   });
+					input12.addEventListener("keydown", function (event) {
+					if (event.key === "Enter") {
+						event.preventDefault();
+						input13.focus();
+					}
+				   });
+				   input13.addEventListener("keydown", function (event) {
+					if (event.key === "Enter") {
+						event.preventDefault();
+						input14.focus();
+					}
+				   });
+				   input14.addEventListener("keydown", function (event) {
+					if (event.key === "Enter") {
+						event.preventDefault();
+						input15.focus();
+					}
+				   });
+
+		});
+
+
+		 $(document).ready(function () {
+			GetAllLocation();
+		});
+
+
+
+
+	function GetAllLocation() {
+				$.ajax({
+					url: '@Url.Action("GetAllLocation", "ManageLocation")',
+					type: 'GET',
+					success: function(response) {
+						console.log(response);
+						var data = response.data;
+						if (response.success) {
+
+
+							 if ($.fn.DataTable.isDataTable('#LocationTbl')) {
+							$('#LocationTbl').DataTable().destroy();
+						}
+
+							var table = $('#LocationTbl').DataTable({
+								"dom": 'rt',
+								"paging": false, // Disable pagination
+								data: data,
+								columns: [
+									//{ title: "Location Name", data: "locationName" },
+								    { title: "Location Name", data: "hubLocationName" },
+									{ title: "Location Code", data: "locCode" },
+									{ title: "CHM Code", data: "chmCode" },
+									{ title: "Vendor Name", data: "vendorName" },
+									{ title: "Hub Location Id", data: "hubLocationId" },
+									{ title: "Truncating RoutNo", data: "truncatingRoutNo" },
+									{ title: "IFSC Code", data: "ifscCode" },
+								],
+								responsive: true,
+								"order": [[0, 'asc']],
+								// "headerCallback": function(thead, data, start, end, display) {
+								// 	$(thead).find('th').css({
+								// 		'background-color': '#1967D2',   // Set background color to blue
+								// 		'color': 'white'                 // Set text color to white
+								// 	});
+								// }
+							});
+
+							// Attach click event to rows
+							$('#LocationTbl tbody').on('click', 'tr', function() {
+								var rowData = table.row(this).data();
+								$('#locationName').val(rowData.locationName);
+								$('#hublocationName').val(rowData.hubLocationName);
+								$('#locationCode').val(rowData.locCode);
+								$('#chmCode').val(rowData.chmCode);
+								$('#vendorName').val(rowData.vendorName);
+								$('#hubLocationId').val(rowData.hubLocationId);
+								$('#truncatingRoutNo').val(rowData.truncatingRoutNo);
+								$('#ifscCode').val(rowData.ifscCode);
+								$('#clearingTypeGeFu').val(rowData.clearingTypeGefu); // You might need to add this field to your data
+								$('#clearingTypeXML').val(rowData.clearingTypeXML); // You might need to add this field to your data
+								$('#transactionBranch').val(rowData.transactionBranch); // You might need to add this field to your data
+								$('#tranceMne').val(rowData.transMne); // You might need to add this field to your data
+								$('#firstThreeDigits').val(rowData.firstThree0Digit); // You might need to add this field to your data
+								$('#lastThreeDigits').val(rowData.lastThree0Digit); // You might need to add this field to your data
+								$('#transfercode').val(rowData.trf_Micr); // You might need to add this field to your data
+
+								$('#LocationId').val(rowData.locationID);
+							});
+						} else {
+							alert('Error in fetching cheques: ' + response.message);
+						}
+					},
+					error: function(xhr, status, error) {
+						alert("Error fetching cheques: " + error);
+					}
+				});
+			}
+
+
+	function resetFields()
+	{
+				$('#locationName').val("");
+				$('#hublocationName').val("");
+				$('#locationCode').val("");
+				$('#chmCode').val("");
+				$('#vendorName').val("");
+				$('#hubLocationId').val("");
+				$('#truncatingRoutNo').val("");
+				$('#ifscCode').val("");
+				$('#clearingTypeGeFu').val(""); // You might need to add this field to your data
+				$('#clearingTypeXML').val(""); // You might need to add this field to your data
+				$('#transactionBranch').val(""); // You might need to add this field to your data
+				$('#tranceMne').val(""); // You might need to add this field to your data
+				$('#firstThreeDigits').val(""); // You might need to add this field to your data
+				$('#lastThreeDigits').val(""); // You might need to add this field to your data
+				$('#transfercode').val(""); // You might need to add this field to your data
+	}
+
+
+		// 	function ValidateHubLocationName() {
+		// 		var hublocationName = $('#hublocationName').val();
+
+
+		// 			$.ajax({
+		// 			url: '@Url.Action("VerifyHubLocationName", "ManageLocation")',
+		// 			type: 'GET',
+		// 			data: {
+		// 						hublocationname:hublocationName,
+		// 			},
+		// 			success: function(response) {
+		//
+
+		// 			   if(response.data != null){
+		// 			   }
+		// 			},
+		// 			error: function() {
+		// 				alert('An error occurred while adding the drawer name.');
+		// 			}
+		// 		});
+
+		// }
+
+
+
+
+
+			function ValidateHubLocationName() {
+			var hublocationName = $('#hublocationName').val();
+			var messageSpan = $('#hublocationmess');
+
+
+			$.ajax({
+				url: '@Url.Action("VerifyHubLocationName", "ManageLocation")',
+				type: 'GET',
+				data: {
+					hublocationname: hublocationName
+				},
+				success: function(response) {
+					if (response.data != null) {
+						messageSpan.text('The hub location name already exists.');
+						messageSpan.css('color', 'red'); // Ensure red color formatting
+						$('#hublocationName').val('');
+						$('#hublocationName').focus();
+					} else {
+						messageSpan.text(''); // Clear the message if name is valid
+					}
+				},
+				error: function() {
+					alert('An error occurred while verifying the hub location name.');
+				}
+			});
+		}
+
+
+
+
+			function AddLocation() {
+			var LocID =  $('#LocationId').val();
+			var locationName = $('#locationName').val();
+			var hublocationName = $('#hublocationName').val();
+			var locationCode = $('#locationCode').val();
+			var chmCode = $('#chmCode').val();
+			var vendorName = $('#vendorName').val();
+			var hubLocationId = $('#hubLocationId').val();
+			var truncatingRoutNo = $('#truncatingRoutNo').val();
+			var ifscCode = $('#ifscCode').val();
+			var clearingTypeGeFu = $('#clearingTypeGeFu').val();
+			var clearingTypeXML = $('#clearingTypeXML').val();
+			var transactionBranch = $('#transactionBranch').val();
+			var tranceMne = $('#tranceMne').val();
+			var firstThreeDigits = $('#firstThreeDigits').val();
+			var lastThreeDigits = $('#lastThreeDigits').val();
+			var transfercode = $('#transfercode').val();
+
+			$.ajax({
+				url: '@Url.Action("AddUpdateLocation", "ManageLocation")',
+				type: 'POST',
+				data: {
+					LocationID:LocID,
+					HubLocationName	:hublocationName,
+					LocationName :locationName,
+					LocCode : locationCode,
+					CHMCode :chmCode,
+					VendorName :vendorName,
+					HubLocationId :hubLocationId,
+					TruncatingRoutNo:truncatingRoutNo,
+					IFSCCode : ifscCode,
+					ClearingTypeGefu:clearingTypeGeFu,
+					ClearingTypeXML: clearingTypeXML,
+					TransactionBranch :transactionBranch,
+					TransMne :tranceMne,
+					firstThree0Digit :firstThreeDigits,
+					lastThree0Digit :lastThreeDigits,
+					Trf_Micr :transfercode
+				},
+				success: function(response) {
+					if (response.success) {
+						Swal.fire({
+							icon: 'success',
+							text: 'Cheque Updated Successfully!'
+						}).then(() => {
+							resetFields();
+							GetAllLocation();
+						});
+					} else {
+						Swal.fire({
+							icon: 'error',
+							title: 'Error',
+							text: 'Failed to update the cheque.'
+						});
+					}
+				},
+				error: function() {
+					alert('An error occurred while adding the drawer name.');
+				}
+			});
+		}
+
+
+
+</script>

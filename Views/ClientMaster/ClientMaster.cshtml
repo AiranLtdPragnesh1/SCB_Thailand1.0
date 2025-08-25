@@ -1,0 +1,363 @@
+﻿<style>
+
+
+	.form-box {
+		background-color: #f9f9f9;
+		border: 1px solid #ddd;
+		border-radius: 8px;
+		padding: 20px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	}
+
+		.form-box:hover {
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		}
+
+	.dataTables_length, .dataTables_filter {
+		float: left !important;
+		margin-bottom: 1%;
+	}
+
+
+	table.dataTable tbody tr {
+		border-bottom: 1px solid black;
+	}
+
+	table.dataTable thead th {
+		background-color: #1967D2;
+		color: white;
+		/*  padding: 2px 4px !important; */
+		font-size: 14px; /* Smaller header font */
+	}
+
+	/* table.dataTable tbody tr {
+				border-bottom: 1px solid black;
+			} */
+
+	table.dataTable td {
+		border: 1px solid #4B49AC;
+		background-color: white;
+		padding: 2px 4px !important;
+		font-size: 14px; /* Smaller body font */
+		color: black;
+		/* 	max-width: 100px; */
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+</style>
+@* <div class="container d-flex flex-column align-items-center justify-content-center"> *@
+<div align="center">
+	<div class="col-md-6">
+		<h4 style="color:#4B49AC;"><b>Client Master Form</b></h4>
+		<form class="form-box">
+			<div align="left" style="margin-left:5%;">
+			<div class="form-group row">
+				<input type="hidden" id="ClientId" name="ClientId" />
+				<label id="lblclientcode" class="col-sm-3 col-form-label">Customer ID</label>
+				<div class="col-sm-6">
+					<input type="text" class="form-control" id="txtclientcode" name="txtclientcode"  autocomplete="off">
+				</div>
+			</div>
+			<div class="form-group row" style="margin-top:1%;">
+				<label id="lblcustname" class="col-sm-3 col-form-label">Customer Name</label>
+				<div class="col-sm-6">
+					<input type="text" class="form-control" id="txtcustname" name="txtcustname"  autocomplete="off">
+				</div>
+			</div>
+				<div class="form-group row" style="margin-top:1%;">
+				<label id="lblcreditacc" class="col-sm-3 col-form-label">CreditAccount</label>
+				<div class="col-sm-6">
+					<input type="text" class="form-control" id="txtcreditacc" name="txtcreditacc"  autocomplete="off">
+				</div>
+			</div>
+			<div class="form-group row" style="margin-top:1%;">
+				<label id="lblproduct" class="col-sm-3 col-form-label">Product</label>
+				<div class="col-sm-6">
+					<input type="text" class="form-control" id="txtproduct"  autocomplete="off">
+				</div>
+			</div>
+			<div class="form-group row" style="margin-top:1%;">
+				<label id="lblproductucc" class="col-sm-3 col-form-label">ProductUCC</label>
+				<div class="col-sm-6">
+					<input type="text" class="form-control" id="txtproductucc"  autocomplete="off">
+				</div>
+			</div>
+			<div class="form-group row" style="margin-top:1%;">
+				<label id="lblcurrencycode" class="col-sm-3 col-form-label">Currency Code</label>
+				<div class="col-sm-6">
+					<input type="text" class="form-control" id="txtcurrencycode"  autocomplete="off">
+				</div>
+			</div>
+			
+				<label class="control-label col-md-3" style="margin-top:1%;"><b>Drawer :</b></label>
+				<input type="checkbox" id="drawer" name="drawer" />
+				<br />
+				<label class="control-label col-md-3"><b>CustomerRefFlag :</b></label>
+				<input type="checkbox" id="custrefflg" name="custrefflg" />
+				<br />
+				<label class="control-label col-md-3"><b>RemarkFlag :</b></label>
+				<input type="checkbox" id="remarkflg" name="remarkflg" />
+				<br />
+			</div>
+		
+			<button type="button" id="BtnCreateClient" class="btn btn-primary mr-2" onclick="CreateClient()" style="margin-top:1%;">Add</button>
+		</form>
+	</div>
+	<div style="width:90%;margin-top:3%">
+		<table id="ClientTbl" class="table table-bordered" cellspacing="0" border="1">
+		</table>
+	</div>
+
+</div>
+<script>
+
+	 $(document).ready(function () {
+		 GetClients();
+	});
+
+
+		function GetClients() {
+		$.ajax({
+			url: '@Url.Action("GetClientsData", "ClientMaster")',
+			type: 'GET',
+			success: function (response) {
+				debugger;
+				var data = response.data;
+				if (response.success) {
+
+		  if ($.fn.DataTable && $.fn.DataTable.isDataTable('#ClientTbl')) {
+			  $('#ClientTbl').DataTable().destroy();
+		  }
+
+					var table = $('#ClientTbl').DataTable({
+						"dom": 'frts',
+						"paging": false, // Disable pagination
+						"scrollY": '22vh', // Set the vertical scroll height
+						"scrollCollapse": true, // Enable scrolling
+						data: data,
+						columns: [
+								{ title: "Id", data: "clientID" , visible: false},
+								{ title: "Customer ID", data: "customerID" },
+								{ title: "Customer Name", data: "customerName" },
+								{ title: "Credit Account", data: "creditAccount" },
+								{ title: "Product", data: "product" },
+								{ title: "Product UCC", data: "productUCC" },
+								{ title: "Currency Code", data: "currencyCode" },
+								{ title: "Drawer", data: "drawer" },
+								{ title: "CustomerRefFlag", data: "customerRefFlag" },
+								{ title: "RemarkFlag", data: "remark_Flag" },
+								// { title: "Role Name", data: "role_ID" },
+								// { title: "Role Name", data: "roles" },
+								{
+									title: "Action",
+									data: null,
+									orderable: false,
+									render: function (data, type, row) {
+										  return `<button  onclick="DeleteClient(${row.clientID})" data-id="${row.clientID}">Delete</button>`;
+									}
+								} //class="btn btn-danger btn-sm delete-btn"
+						],
+						pageLength: 10,
+						responsive: true,
+						// "order": [[0, 'asc']],
+						"headerCallback": function (thead, data, start, end, display) {
+							$(thead).find('th').css({
+								'background-color': '#4B49AC',   // Set background color to blue
+								'color': 'white'                 // Set text color to white
+							});
+						}
+					});
+
+					// Attach click event to rows
+					$('#ClientTbl tbody').on('click', 'tr', function () {
+						var rowData = table.row(this).data();
+
+						 $('#txtclientcode').val(rowData.customerID);
+						 $('#txtcustname').val(rowData.customerName);
+						 $('#txtcreditacc').val(rowData.creditAccount);
+						 $('#txtproduct').val(rowData.product);
+						 $('#txtproductucc').val(rowData.productUCC);
+						 $('#txtcurrencycode').val(rowData.currencyCode);
+
+						$('#drawer').prop('checked', rowData.drawer == true);
+						$('#custrefflg').prop('checked', rowData.customerRefFlag == true);
+						$('#remarkflg').prop('checked', rowData.remark_Flag == true);
+
+
+						$('#ClientId').val(rowData.clientID);
+
+						$('#BtnCreateClient').text('Update');
+
+						
+					});
+
+
+				} else {
+					alert('Error in fetching user data: ' + response.message);
+				}
+			},
+			error: function (xhr, status, error) {
+				alert("Error fetching user data: " + error);
+			}
+		});
+	}
+
+
+
+
+
+		function CreateClient() {
+			debugger;
+		var clientId = $('#ClientId').val().trim();
+		var clientCode = $('#txtclientcode').val().trim();
+		var custname = $('#txtcustname').val().trim();
+		var creditaccname = $('#txtcreditacc').val().trim();
+		var product = $('#txtproduct').val().trim();
+		var productucc = $('#txtproductucc').val().trim();
+		var currencycode = $('#txtcurrencycode').val().trim();
+
+		if (clientCode === '') {
+			Swal.fire({
+				icon: 'warning',
+				text: 'Please enter Customer ID.'
+			}).then(() => {
+				$('#txtclientcode').focus();
+			});
+			return;
+		}
+
+		if (custname === '') {
+			Swal.fire({
+				icon: 'warning',
+				text: 'Please enter Customer Name.'
+			}).then(() => {
+				$('#txtcustname').focus();
+			});
+			return;
+		}
+
+		if (creditaccname === '') {
+			Swal.fire({
+				icon: 'warning',
+				text: 'Please enter CreditAccount.'
+			}).then(() => {
+				$('#txtcreditacc').focus();
+			});
+			return;
+		}
+
+		if (product === '') {
+			Swal.fire({
+				icon: 'warning',
+				text: 'Please enter Product.'
+			}).then(() => {
+				$('#txtproduct').focus();
+			});
+			return;
+		}
+
+		if (productucc === '') {
+			Swal.fire({
+				icon: 'warning',
+				text: 'Please enter ProductUCC.'
+			}).then(() => {
+				$('#txtproductucc').focus();
+			});
+			return;
+		}
+
+		if (currencycode === '') {
+			Swal.fire({
+				icon: 'warning',
+				text: 'Please enter Currency Code.'
+			}).then(() => {
+				$('#txtcurrencycode').focus();
+			});
+			return;
+		}
+
+		var Drawer = $('#drawer').is(':checked') ? true : false;
+		var custreferenceflg = $('#custrefflg').is(':checked') ? true : false;
+		var remarkflg = $('#remarkflg').is(':checked') ? true : false;
+
+
+		$.ajax({
+			url: '@Url.Action("AddUpdateClient", "ClientMaster")',
+			type: 'POST',
+			data: {
+				ClientID: clientId,
+				CustomerID: clientCode,
+				CustomerName: custname,
+				CreditAccount:creditaccname,
+				Product:product,
+				ProductUCC:productucc,
+				CurrencyCode:currencycode,
+				Drawer:Drawer,
+				CustomerRefFlag:custreferenceflg,
+				Remark_Flag : remarkflg
+			},
+			success: function (response) {
+				if (response.success) {
+					Swal.fire({
+						icon: 'success',
+						text: 'successfully!'
+					}).then(() => {
+						location.reload();
+					});
+				} else {
+					Swal.fire({
+						icon: 'error',
+						title: 'Error',
+						text: 'Failed to add the user.'
+					});
+				}
+			},
+			error: function () {
+				alert('An error occurred while adding the user.');
+			}
+		});
+	}
+
+
+
+		function DeleteClient(id) {
+		Swal.fire({
+			title: "Are you sure you want to delete?",
+			text: "This action cannot be undone.",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: "Yes, delete it!",
+			cancelButtonText: "No, cancel!",
+			focusCancel: true // This ensures the default focus is on "No"
+		}).then((result) => {
+			if (result.isConfirmed) {
+				Confirm_DeleteClient(id);
+			}
+		});
+	}
+
+
+	function Confirm_DeleteClient(id) {
+		$.ajax({
+			url: '@Url.Action("DeleteClient", "ClientMaster")',
+			type: 'DELETE',
+			data: { clientId: id },
+			success: function (response) {
+				 location.reload();
+			},
+			error: function (xhr, status, error) {
+				alert("Error deleting CPC: " + error);
+			}
+		});
+	}
+
+
+
+
+
+
+
+
+</script>

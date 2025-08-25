@@ -1,0 +1,403 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login Page</title>
+    <!-- Load jQuery first -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+
+    <!-- SweetAlert2 CSS (optional but recommended) -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100%;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f0f4f8;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            min-height: 100vh;
+        }
+
+        .left-panel, .right-panel {
+            flex: 1 1 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .left-panel {
+            background: #f9f9f9;
+        }
+
+            .left-panel img {
+                max-width: 110%;
+                height: 70%;
+            }
+
+        .right-panel {
+            background: #4747A1;
+            color: #fff;
+        }
+
+        .form-wrapper {
+            background-color: #fff;
+            color: #333;
+            padding: 40px 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+            .form-wrapper h2 {
+                margin-bottom: 10px;
+                font-size: 24px;
+            }
+
+            .form-wrapper p {
+                margin-bottom: 20px;
+                font-size: 14px;
+            }
+
+                .form-wrapper p a {
+                    color: #2563eb;
+                    text-decoration: none;
+                }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+            .form-options input[type="checkbox"] {
+                margin-right: 8px;
+            }
+
+            .form-options a {
+                color: #2563eb;
+                text-decoration: none;
+            }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4747A1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background-color: #1e4fc1;
+            }
+
+        @@media screen and (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .left-panel, .right-panel {
+                flex: 1 1 100%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+       @*  <div class="left-panel">
+            <img src="~/images/1674226262663.gif" alt="People interacting with login concept" />
+        </div> *@
+        <div class="right-panel">
+            <div class="form-wrapper" align="center">
+                <h2>Login</h2>
+                @*   <p>Don't have an account yet? <a href="#">Sign Up</a></p> *@
+                <form asp-controller="Login" asp-action="Login" method="post">
+                    <input type="text" id="username" name="username" placeholder="Username" onchange="ManageUserName()" required autocomplete="off">
+                    <input type="password" placeholder="Password" name="password" id="password" onchange="ValidatePassword()" required autocomplete="off">
+                    @*   <div class="form-options">
+                        <label><input type="checkbox" />Keep me logged in</label>
+                        <a href="#">Forgot Password?</a>
+                    </div> *@
+                   
+                    <button type="button" id="loginbtn" onclick="Login()">Login</button>
+                    
+                </form>
+                @*    <div class="login-container">
+                    <h2>Login</h2>
+                    <form asp-controller="Login" asp-action="Login" method="post">
+                        <input type="text" id="username" name="username" placeholder="Username" required>
+                        <input type="password" placeholder="Password" name="password" id="password" required>
+                        <button type="submit">Sign In</button>
+                        <div class="form-footer">
+                            <p>Forgot your password? <a href="#">Reset here</a></p>
+                        </div>
+                    </form>
+                </div> *@
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+}
+
+@if (TempData["AlreadyLoggedIn"] != null)
+{
+    <script>
+            Swal.fire({
+            icon: 'warning',
+            title: 'Already Logged In',
+            text: 'You are already logged in!',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+            focusConfirm: true
+        });
+    </script>
+}
+
+<script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+          document.getElementById("username").focus();
+         });
+
+    var userId = 0;
+    function ManageUserName() {
+        debugger;
+              var username = document.getElementById("username").value;
+              if(username != ""){
+                    if (username) {
+                    $.ajax({
+                      url: '/Login/GetUserdata',
+                      type: 'GET',
+                      data: { username: username },
+                      success: function (response) {
+                        if (!response.userdata || response.userdata.length === 0) {
+                            // Swal.fire("User does not exist");
+                            // $('#username').val('');
+                            // $('#username').focus();
+                                Swal.fire({
+                                    title: "User does not exist",
+                                    icon: "error",
+                                    confirmButtonText: "OK"
+                                  }).then(() => {
+                                   // $('#username').val('');
+                                    //$('#username').focus();
+                                    location.reload();
+                                  });
+
+
+                        }
+                        else
+                        {
+                            userId = response.userdata[0].id;
+                            $('#password').focus();
+                            //getuserlocation(userId);
+                              //GetHubLocation(userId);
+                        }
+                      },
+                      error: function (error) {
+                        console.error("Error checking username:", error);
+                      }
+                    });
+                   }
+              }
+              else{
+                  document.getElementById("username").focus();
+              }
+
+
+        }
+
+
+
+        function ValidatePassword() {
+
+            var username = document.getElementById("username").value;
+            var password = document.getElementById("password").value;
+            if(username == null || username == ""){
+               Swal.fire({
+                 text: "Please Enter UserName.",
+                 icon: "warning",
+                 confirmButtonText: "OK"
+                }).then(() => {
+                    $('#password').val('');
+                    $('#username').focus();
+                });
+             return;
+            }
+
+            if(password == null || password == ""){
+               Swal.fire({
+                 text: "Please Enter Password.",
+                 icon: "warning",
+                 confirmButtonText: "OK"
+                }).then(() => {
+                    //$('#password').val('');
+                    $('#password').focus();
+                });
+             return;
+            }
+
+
+                $.ajax({
+                  url: '/Login/ConfirmPassword',
+                  type: 'GET',
+                  data: {
+                      Userid: userId,
+                      Password :password
+                  },
+                  success: function (response) {
+                      debugger;
+                     var password = document.getElementById("password").value;
+                     var lockuser = response.getPassword.lockedUser;
+
+                     if(lockuser != 1){
+                         if (response.getPassword.password != password) {
+                         Swal.fire({
+                            title: "Your Password Is Wrong",
+                            icon: "error",
+                            confirmButtonText: "OK"
+                         }).then(() => {
+                            $('#password').val('').focus();
+                         });
+                       }
+                       else{
+                           document.getElementById("loginbtn").focus();
+                       }
+                     }
+                     else{
+                          Swal.fire({
+                            title: "This User Id is Locked, Please contact Admin",
+                            icon: "error",
+                            confirmButtonText: "OK"
+                         }).then(() => {
+                            // $('#username').val('');
+                            // $('#password').val('');
+                            // $('#username').focus();
+                            location.reload();
+                         });
+                     }
+
+
+                  },
+                  error: function (error) {
+                    console.error("Error checking username:", error);
+                  }
+                });
+        }
+
+
+
+
+
+            function Login() {
+
+          
+            var username = document.getElementById("username").value;
+            var password = document.getElementById("password").value;
+            if(username == null || username == ""){
+               Swal.fire({
+                 text: "Please Enter UserName.",
+                 icon: "warning",
+                 confirmButtonText: "OK"
+                }).then(() => {
+                    $('#password').val('');
+                    $('#username').focus();
+                });
+             return;
+            }
+
+            if(password == null || password == ""){
+               Swal.fire({
+                 text: "Please Enter Password.",
+                 icon: "warning",
+                 confirmButtonText: "OK"
+                }).then(() => {
+                    //$('#password').val('');
+                    $('#password').focus();
+                });
+             return;
+            }
+
+
+                $.ajax({
+                  url: '/Login/Login',
+                  type: 'POST',
+                  data: {
+                      username: username,
+                      password :password
+                  },
+                  success: function (response) {
+                      debugger;
+                      if(response.alreadyLoggedIn == true)
+                      {
+                              Swal.fire({
+                               icon: 'info', // or 'warning'
+                               title: 'Already Logged In',
+                               text: 'You are already logged in. Please continue browsing.',
+                               confirmButtonText: 'OK',
+                               allowOutsideClick: false,
+                               allowEscapeKey: true
+                             });
+
+
+                      }
+                      else
+                      {
+                          window.location.href = '@Url.Action("Index", "Home")';
+                      }                     
+                  },
+                  error: function (error) {
+                    console.error("Error checking username:", error);
+                  }
+                });
+
+        }
+
+
+</script>

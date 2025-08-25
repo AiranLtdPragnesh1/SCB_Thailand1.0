@@ -1,0 +1,111 @@
+﻿
+
+	<form class="form-horizontal">
+
+		<div class="form-group">
+			@* <h4>Manage Batch</h4> *@
+			@* 	<div class="col-md-offset-2 col-md-10"> *@
+			<button type="button" onclick="CreateBatch()" class="btn btn-primary btn-custom">Create New Batch</button>
+			<input class="btn-primary" id="BackBtn" type=button value="Back" onclick="Back()">
+			@* </div> *@
+		</div>
+
+
+
+	</form>
+
+<script>
+
+
+	$(document).ready(function () {				
+	});
+
+
+	 function CreateBatch()
+	 {
+		 $.ajax({
+			url: '@Url.Action("Batch", "Batch")',
+			type: 'POST',
+			success: function (response) {
+				 let selectedBatchNo = response.selectedBatchNo;
+				 let BatchId = response.batchId;
+
+				if(response.success == false)
+				{
+					Swal.fire({
+									icon: 'error',
+									text: 'Only Scanning User Can Create Batch.',
+								}).then((result) => {
+							if (result.isConfirmed) {
+								  window.location.href = '@Url.Action("Index", "Home")';  // Redirect if data is empty or null
+								  return;
+							}
+						});
+				}
+				else{
+					// //window.location.href = '@Url.Action("Scan", "Home")?batchNo=' + batchNo + '&batchId=' + batchId;
+					//  if (selectedBatchNo && BatchId) {
+					// 	let url = '@Url.Action("Scan", "Home")' + "?selectedBatchNo=" + encodeURIComponent(selectedBatchNo) + "&BatchId=" + encodeURIComponent(BatchId);
+					// 	window.location.href = url;
+					// } else {
+					// 	Swal.fire({
+					// 		icon: 'error',
+					// 		text: 'Invalid Batch Number or Batch ID.',
+					// 	});
+					// }
+
+					window.location.href = '@Url.Action("Index", "Home")';
+				}
+
+			},
+			error: function (xhr, status, error) {
+				alert("Error fetching data: " + error);
+			}
+		});
+
+	 }
+
+	
+
+
+
+	// function Back() {
+	// 		var Batchno = @ViewBag.BatchNo
+	// 	   $.ajax({
+	// 		   url: '@Url.Action("UserBatchUnLock", "Common")',  // Ensure the correct controller and action
+	// 		   type: 'POST',
+	// 		   data : {
+	// 			   BatchNo : Batchno,
+	// 		   },
+	// 		   success: function (response) {
+	// 			   window.location.href = '@Url.Action("DisplayBatch", "Batch")';
+
+	// 				//  Swal.fire({
+	// 				// 	text: "Scanning Completed!",
+	// 				// 	icon: "success",
+	// 				// 	confirmButtonText: "OK"
+	// 				// }).then((result) => {
+	// 				// 	if (result.isConfirmed) {
+	// 				// 		window.location.href = '@Url.Action("DisplayBatch", "Batch")';
+	// 				// 	}
+	// 				// });
+	// 		   },
+	// 		   error: function (xhr, status, error) {
+	// 			   // Handle errors in case the AJAX request fails
+	// 			   alert("Please Scan Batch");
+	// 		   }
+	// 	   });
+	//    }
+
+
+	function Back() {
+		window.location.href = '@Url.Action("Index", "Home")';
+	}
+
+
+
+
+
+
+
+</script>

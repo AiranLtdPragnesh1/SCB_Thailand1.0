@@ -1,0 +1,198 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+<style>
+
+	.dataTables_length, .dataTables_filter {
+		float: left !important;
+		margin-bottom: 1%;
+	}
+
+	table.dataTable tbody tr {
+		border-bottom: 1px solid black;
+	}
+
+	table.dataTable thead th {
+		background-color: #1967D2;
+		color: white;
+		font-size: 14px;
+		border: 1px solid #ffffff;
+	}
+
+	/* table.dataTable tbody tr {
+				border-bottom: 1px solid black;
+			} */
+
+	table.dataTable td {
+		border: 1px solid #4B49AC;
+		background-color: white;
+		padding: 2px 4px !important;
+		font-size: 14px; /* Smaller body font */
+		color: black;
+		/* 	max-width: 100px; */
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+</style>
+
+<body id="dispbody">
+		
+		
+
+		<!-- Add DataTable -->
+		@* <table id="DispBatch" class="display responsive nowrap" cellspacing="0" width="100%" border="1"> *@
+		<table id="DispBatch" class="display" cellspacing="0" width="70%" border="1">
+		</table>
+
+	</div>
+</body>
+<script>
+
+
+		 $(document).ready(function () {
+				 //GetAllLocation();
+				//GetLocationName();
+				GetBatchData();
+		});
+
+
+
+		function GetBatchData() {
+		$.ajax({
+			url: '@Url.Action("GetBatchData", "Batch")',
+			type: 'GET',
+			success: function (response) {
+				debugger;
+				var data = response.data;
+				if (response.success) {
+
+		  if ($.fn.DataTable && $.fn.DataTable.isDataTable('#DispBatch')) {
+			  $('#DispBatch').DataTable().destroy();
+		  }
+
+					var table = $('#DispBatch').DataTable({
+						"dom": 'frts',
+						"paging": false, // Disable pagination
+						"scrollY": '40vh', // Set the vertical scroll height
+						"scrollCollapse": true, // Enable scrolling
+						data: data,
+						columns: [
+								{ title: "Id", data: "batchID" , visible: false},
+								{ title: "Batch No", data: "batchNo" },
+								{ title: "Location", data: "locationName" },
+								{ title: "Batch Type", data: "batch_Type" },
+								{ title: "Total slips", data: "totalSlips" },
+								{ title: "Total Chqs", data: "totalChqs" },
+								{ title: "Maker", data: "m_By" },
+								{ title: "Checker", data: "c_By" },
+								{ title: "QC", data: "q_By" },
+								// { title: "Batch Status", data: "batchStatus" },
+									{
+									title: "Batch Status",
+									data: "batchStatus",
+									render: function (data, type, row) {
+										if (data == 0) {
+											  return '<span style="color:#BC1B17;"><b>SlipScan Pending</b></span>';
+										}
+										else if(data == 1){
+											return '<span style="color: #8977CC;"><b>ChequeScan Pending</b></span>';
+										}
+										else if(data == 2){
+											return '<span style="color: #486580;"><b>RR Pending</b></span>';
+										}
+										// else if(data == 4){
+										// 	var ocrpending = row.ocR_Status;
+										// 	if(ocrpending == 1)
+										// 	{
+										// 		return '<span style="color: #9CAF88;"><b>OCR RR Pending</b></span>';
+										// 	}
+										// 	else{
+										// 		return '<span style="color: #7E5E60;"><b>OCR Pending</b></span>';
+										// 	}
+										// }
+										// else if(data == 5){
+
+										// 	var HoldSlip = row.hold_Batch_Slip;
+										// 	if(HoldSlip == 1)
+										// 	{
+										// 		return '<span style="color: #A94687;"><b>Maker Pending - Hold</b></span>';
+										// 	}
+										// 	else{
+										// 		return '<span style="color: #A94687;"><b>Maker Pending</b></span>';
+										// 	}
+										// }
+										else if(data == 3){
+											return '<span style="color: #409CBA;"><b>Maker Pending</b></span>';
+										}
+										else if(data == 4){
+											return '<span style="color: #9899a6;"><b>Checker Pending</b></span>';
+										}
+										else if(data == 5){
+											return '<span style="color: #BF5BCC;"><b>QC Pending</b></span>';
+										}
+										// else if(data == 9){
+										// 	return '<span style="color: #0E5F0D;"><b>DNU Verify Pending</b></span>';
+										// }
+										// else if(data == 10){
+										// 	return '<span style="color: #35c235;"><b>Entry Completed</b></span>';
+										// }										
+										else {
+											return data;
+										}
+										}
+									   },
+									   {title: "Lock/UnLock",
+									data: "user_Lock",
+									render: function (data) {
+										if (data == 0) {
+											  return '<span style="color:#35c235;">UnLock</span>';
+										}
+										else {
+											  return '<span style="color:#BC1B17;">Lock</span>';
+										}
+									   }
+
+									},
+								// { title: "Role Name", data: "role_ID" },
+								// { title: "Role Name", data: "roles" },
+								// {
+								// 	title: "Action",
+								// 	data: null,
+								// 	orderable: false,
+								// 	render: function (data, type, row) {
+								// 		  return `<button  onclick="DeleteUser(${row.id})" data-id="${row.id}">Delete</button>`;
+								// 	}
+								// } 
+						],
+						pageLength: 10,
+						responsive: true,
+						// "order": [[0, 'asc']],
+						"headerCallback": function (thead, data, start, end, display) {
+							$(thead).find('th').css({
+								'background-color': '#4B49AC',   // Set background color to blue
+								'color': 'white' ,
+								'border-color' : 'white'// Set text color to white
+							});
+						}
+					});
+
+				
+
+
+				} else {
+					alert('Error in fetching user data: ' + response.message);
+				}
+			},
+			error: function (xhr, status, error) {
+				alert("Error fetching user data: " + error);
+			}
+		});
+	}
+
+
+
+
+
+</script>

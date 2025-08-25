@@ -1,0 +1,144 @@
+﻿
+<style>
+
+
+    .box-container {
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        width: 500px;
+    }
+
+    .form-inline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+        .form-inline label {
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        .form-inline input[type="text"] {
+            flex: 1;
+            padding: 8px;
+        }
+
+    /*  .form-inline button {
+                padding: 9px 16px;
+                background-color: #007bff;
+                border: none;
+                color: white;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+
+                .form-inline button:hover {
+                    background-color: #0056b3;
+                } */
+
+    #result {
+        margin-top: 30px;
+        text-align: center;
+        color: green;
+        font-weight: bold;
+    }
+</style>
+
+
+<div class="main-content" align="center">
+    <h4 style="color:#0c6ae1;font-size: 130%;"><b>Unlock User</b></h4>
+
+    @* <div class="center-container">
+    <!-- ✅ Heading is outside the box -->
+    <h2 class="page-heading">Unlock User</h2>
+ *@
+    <div class="box-container">
+        <div class="form-inline">
+            <label for="username">Username:</label>
+            <input type="text" id="username" autocomplete="off" />
+            <button id="logoutBtn" class="btn btn-primary btn-custom">UnLock</button>
+        </div>
+
+        <div id="result"></div>
+    </div>
+    @* </div> *@
+</div>
+
+
+
+
+<script>
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById('username').focus();
+        const input1 = document.getElementById("username");
+        const input2 = document.getElementById("logoutBtn");
+
+
+        // Focus control logic
+        input1.addEventListener("keydown", function (event) {
+               if (event.key === "Enter") {
+                   event.preventDefault();
+                   input2.focus();  // Focus the next input
+               }
+        });
+      });
+
+
+
+
+
+    $('#logoutBtn').on('click', function () {
+        var username = $('#username').val().trim();
+
+        if (username === "") {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Validation Error',
+                text: 'Please enter a username.',
+                 didClose: () => {
+                    $('#username').focus();
+                 }
+            });
+            return;
+        }
+
+        $.ajax({
+            url: '/User/Unlock_AlreadyLoginUser',
+            type: 'GET',
+            data: { UserName: username },
+            success: function (response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: response.message
+                    });
+                     $('#username').val('');
+
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Failed',
+                        text: response.message
+                    });
+                    $('#username').val('');
+                    $('#username').focus();
+                }
+            },
+            error: function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong. Please try again.'
+                });
+            }
+        });
+    });
+</script>
+

@@ -1,0 +1,725 @@
+﻿<style>
+
+
+	.form-box {
+		background-color: #f9f9f9;
+		border: 1px solid #ddd;
+		border-radius: 8px;
+		padding: 20px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	}
+
+   .form-box:hover {
+   	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+   }
+
+	.dataTables_length, .dataTables_filter {
+		float: left !important;
+		margin-bottom: 1%;
+	}
+
+
+	table.dataTable tbody tr {
+		border-bottom: 1px solid black;
+	}
+
+		table.dataTable thead th {
+			background-color: #1967D2;
+			color: white;
+		   /*  padding: 2px 4px !important; */
+			font-size: 14px; /* Smaller header font */
+		}
+
+		/* table.dataTable tbody tr {
+			border-bottom: 1px solid black;
+		} */
+
+		table.dataTable td {
+		border: 1px solid #4B49AC;
+			background-color: white;
+			padding: 2px 4px !important;
+			font-size: 14px; /* Smaller body font */
+			color:black;
+		/* 	max-width: 100px; */
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+
+	.location-group {
+		display: flex;
+	}
+
+		/* .location-group h6 {
+			margin: 0 0 4px;
+			font-weight: bold;
+		} */
+
+	/* .hub-line {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 6px;
+		row-gap: 4px;
+		margin-left: 1%;
+	}
+
+		.hub-line label {
+			white-space: nowrap;
+		} */
+
+</style>
+@* <div class="container d-flex flex-column align-items-center justify-content-center"> *@
+<div align="center">
+	<div class="col-md-6">
+		<h4 style="color:#4B49AC;"><b>Manage User Form</b></h4>
+		        <form class="form-box">
+					<div class="form-group row">
+						<input type="hidden" id="UserId" name="UserId" />
+						<label id="lblusername" class="col-sm-3 col-form-label">User Name</label>
+						<div class="col-sm-6">
+							<input type="text" class="form-control" id="txtusername" placeholder="Username" autocomplete="off">
+						</div>
+					</div>
+					<div class="form-group row" style="margin-top:1%;">
+						@* <label id="lblpassword" class="col-sm-3 col-form-label">Password</label>
+						<div class="col-sm-6">
+					    <input type="password" class="form-control" id="txtpassword" onblur="validatePassword(this)" placeholder="Password" autocomplete="off">
+						<span id="Errpassword" style="color:red;"></span>
+						</div> *@
+				         <label for="txtpassword" class="col-sm-3 col-form-label">Password</label>
+				         <div class="col-sm-6 position-relative">
+				         	<input type="password" class="form-control" id="txtpassword"
+				         		   onblur="validatePassword(this)" placeholder="Password" autocomplete="off">
+				         	<span id="Errpassword" style="color:red;"></span>
+				         
+				         	<!-- Eye icon -->
+				         	<i class="fa fa-eye-slash" id="togglePassword"
+				         	   style="position: absolute; top: 50%; right: 15px; transform: translateY(-50%); cursor: pointer;"></i>
+				         </div>
+					</div>
+					<div align="left" style="margin-left:5%;">
+			           <label class="control-label col-md-2"><b>IsAdmin :</b></label>
+			           <input type="checkbox" id="isAdmin" name="isAdmin" />
+			           <br />
+				       <label class="control-label col-md-2"><b>Supervisor  :</b></label>
+				       <input type="checkbox" id="isSupervisor" name="isSupervisor" />
+			           <br />
+			           <label class="control-label col-md-2"><b>IsScan :</b></label>
+			           <input type="checkbox" id="isScan" name="isScan" />
+			           <br />
+			           <label class="control-label col-md-2"><b>RR :</b></label>
+			           <input type="checkbox" id="isRR" name="isRR" />
+			           <br />
+			           <label class="control-label col-md-2"><b>IsMaker :</b></label>
+			           <input type="checkbox" id="isMaker" name="isMaker" />
+			           <br />
+			           <label class="control-label col-md-2"><b>IsChecker :</b></label>
+			           <input type="checkbox" id="isChecker" name="isChecker" />
+			           <br />
+			           <label class="control-label col-md-2"><b>IsQC :</b></label>
+			           <input type="checkbox" id="isQC" name="isQC" />
+			           <br />
+				       <label class="control-label col-md-2"><b>IsBank :</b></label>
+				        <input type="checkbox" id="isBank" name="isBank" />
+				       <br />
+
+				<label class="control-label col-md-4" style="margin-top:2%;"><b>Scanning Location :</b></label><br />
+				@* <input type="checkbox" id="select-all" name="select-all">
+		<label for="select-all">All</label> *@
+				<div id="location-container">
+				</div>
+				<br /> <br />
+
+
+
+
+					</div>
+					@* <div id="rolediv">
+					</div> *@
+
+
+
+			
+
+
+
+			<button type="button" id="BtnCreateUser" class="btn btn-primary mr-2" onclick="CreateUser()" style="margin-top:1%;">Add</button>
+				</form>
+	</div>
+	<div style="width:60%;margin-top:3%">
+		<table id="UserTbl" class="table table-bordered" cellspacing="0" border="1">
+		</table>
+	</div>
+	
+</div>
+<script>
+
+	 $(document).ready(function () {
+		 //GetRole();
+		  GetLocationName();
+		 GetUser();
+	});
+
+
+		document.getElementById("togglePassword").addEventListener("click", function () {
+		const passwordField = document.getElementById("txtpassword");
+		const icon = this;
+
+		const isPassword = passwordField.type === "password";
+		passwordField.type = isPassword ? "text" : "password";
+
+		// Toggle the icon class
+		icon.classList.toggle("fa-eye");
+		icon.classList.toggle("fa-eye-slash");
+	});
+
+
+	document.getElementById("isScan").addEventListener("change", function() {
+
+		let isChecked = this.checked;
+		document.getElementById("isAdmin").disabled = isChecked;
+		document.getElementById("isSupervisor").disabled = isChecked;
+		document.getElementById("isRR").disabled = isChecked;
+		document.getElementById("isMaker").disabled = isChecked;
+		document.getElementById("isChecker").disabled = isChecked;
+		document.getElementById("isQC").disabled = isChecked;
+
+	});
+
+	document.getElementById("isAdmin").addEventListener("change", function() {
+		let isChecked = this.checked;
+		document.getElementById("isScan").disabled = isChecked;
+
+	});
+
+	document.getElementById("isSupervisor").addEventListener("change", function() {
+		let isChecked = this.checked;
+		document.getElementById("isScan").disabled = isChecked;
+
+	});
+
+	document.getElementById("isRR").addEventListener("change", function() {
+		let isChecked = this.checked;
+		document.getElementById("isScan").disabled = isChecked;
+
+	});
+
+	document.getElementById("isMaker").addEventListener("change", function() {
+		let isChecked = this.checked;
+		document.getElementById("isScan").disabled = isChecked;
+
+	});
+
+	document.getElementById("isChecker").addEventListener("change", function() {
+		let isChecked = this.checked;
+		document.getElementById("isScan").disabled = isChecked;
+
+	});
+
+	document.getElementById("isQC").addEventListener("change", function() {
+		let isChecked = this.checked;
+		document.getElementById("isScan").disabled = isChecked;
+
+	});
+
+	// function validatePassword(input) {
+	// 	const password = input.value;
+	// 	const errorSpan = document.getElementById("Errpassword");
+
+	// 	const hasUpper = /[A-Z]/.test(password);
+	// 	const hasLower = /[a-z]/.test(password);
+	// 	const hasDigit = /[0-9]/.test(password);
+	// 	const hasSpecial = /[^A-Za-z0-9]/.test(password);
+	// 	const isLongEnough = password.length >= 12;
+	// 	const uniqueChars = new Set(password).size >= 6;
+
+	// 	if (hasUpper && hasLower && hasDigit && hasSpecial && isLongEnough && uniqueChars) {
+	// 		errorSpan.innerText = "";
+	// 		return true;
+	// 	} else {
+	// 		errorSpan.innerText = "Enter correct password: Must include uppercase, lowercase, digit, special character, 12+ length, and 6+ unique characters.";
+	// 		input.focus();
+	// 		return false;
+	// 	}
+	// }
+
+
+
+
+	function GetLocationName() {
+		$.ajax({
+			url: '@Url.Action("GetLocationName", "Common")',
+			type: 'GET',
+			success: function (response) {
+				if (response.success) {
+					var locnameContainer = document.getElementById("location-container");
+					locnameContainer.innerHTML = '';
+
+					var grouped = {};
+
+					response.data.forEach(function (location) {
+						if (!grouped[location.locationName]) {
+							grouped[location.locationName] = [];
+						}
+						grouped[location.locationName].push(location);
+					});
+
+					for (var locationName in grouped) {
+						const hubHTML = grouped[locationName].map(hub => {
+							return `<label>
+								<input type="checkbox" class="location-checkbox"
+									id="location-${hub.locationID}"
+									name="location"
+									value="${hub.locationID}">
+								${hub.hubLocationName}
+							</label>`;
+						}).join(', ');
+
+						const groupHTML = `<div class="location-group">
+							<b>${locationName}:</b>
+							<div class="hub-line">${hubHTML}</div>
+						</div>`;
+
+						locnameContainer.innerHTML += groupHTML;
+					}
+
+					const allCheckbox = document.getElementById("select-all");
+					const locationCheckboxes = document.querySelectorAll(".location-checkbox");
+
+					if (allCheckbox) {
+						allCheckbox.addEventListener("change", function () {
+							locationCheckboxes.forEach(checkbox => {
+								checkbox.checked = allCheckbox.checked;
+								checkbox.disabled = false; // Reset disabled state
+							});
+						});
+					}
+
+					locationCheckboxes.forEach(checkbox => {
+						checkbox.addEventListener("change", function () {
+							const isChecked = this.checked;
+
+							if (isChecked) {
+								locationCheckboxes.forEach(cb => {
+									if (cb !== this) {
+										cb.disabled = true;
+									}
+								});
+							} else {
+								locationCheckboxes.forEach(cb => {
+									cb.disabled = false;
+								});
+							}
+
+							// Update the "select-all" checkbox state
+							if (allCheckbox) {
+								allCheckbox.checked = Array.from(locationCheckboxes).every(cb => cb.checked);
+							}
+						});
+					});
+				}
+			},
+			error: function (xhr, status, error) {
+				alert("Error fetching data: " + error);
+			}
+		});
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		function validatePassword(input) {
+		const username = $('#txtusername').val();
+		const password = input.value;
+		const errorSpan = document.getElementById("Errpassword");
+
+		const hasUpper = /[A-Z]/.test(password);
+		const hasLower = /[a-z]/.test(password);
+		const hasDigit = /[0-9]/.test(password);
+		const hasSpecial = /[^A-Za-z0-9]/.test(password);
+		const isLongEnough = password.length >= 25;
+		const doesNotContainUsername = !password.toLowerCase().includes(username.toLowerCase());
+
+		const uniqueChars = new Set(password).size >= 6;
+
+		// Check for repeated characters/numerics (≥ 5)
+		const hasRepeats = /(.)\1{4,}/.test(password);
+
+		// Check for continuous characters/numerics (e.g., abc, 123) ≥ 3
+		const hasContinuous = (() => {
+			for (let i = 0; i < password.length - 2; i++) {
+				const charCode1 = password.charCodeAt(i);
+				const charCode2 = password.charCodeAt(i + 1);
+				const charCode3 = password.charCodeAt(i + 2);
+				if (
+					charCode2 === charCode1 + 1 &&
+					charCode3 === charCode2 + 1
+				) return true;
+			}
+			return false;
+		})();
+
+		// Check for sequential characters/numerics (e.g., abcd, 1234) ≥ 4
+		const hasSequential = (() => {
+			for (let i = 0; i < password.length - 3; i++) {
+				const charCode1 = password.charCodeAt(i);
+				const charCode2 = password.charCodeAt(i + 1);
+				const charCode3 = password.charCodeAt(i + 2);
+				const charCode4 = password.charCodeAt(i + 3);
+				if (
+					charCode2 === charCode1 + 1 &&
+					charCode3 === charCode2 + 1 &&
+					charCode4 === charCode3 + 1
+				) return true;
+			}
+			return false;
+		})();
+
+		if (
+			hasUpper &&
+			hasLower &&
+			hasDigit &&
+			hasSpecial &&
+			isLongEnough &&
+			uniqueChars &&
+			doesNotContainUsername &&
+			!hasRepeats &&
+			!hasContinuous &&
+			!hasSequential
+		) {
+			errorSpan.innerText = "";
+			return true;
+		} else {
+			errorSpan.innerText =
+				"Invalid password: Must include uppercase, lowercase, digit, special character, 25+ length, not contain username, no repeated characters ≥5, no continuous characters ≥3, no sequential characters ≥4.";
+			input.focus();
+			return false;
+		}
+	}
+
+
+
+	// function GetRole() {
+	// 	$.ajax({
+	// 		url: '@Url.Action("GetRoleData", "ManageRole")',
+	// 		type: 'GET',
+	// 		success: function (response) {
+	// 			debugger;
+	// 			var data = response.data;
+	// 			// Clear previous content
+	// 		$('#rolediv').empty();
+
+	// 		// Check if data exists and is an array
+	// 		if (Array.isArray(data) && data.length > 0) {
+	// 			data.forEach(function (role, index) {
+	// 				var checkboxHtml = `
+	// 					<div class="role-row">
+	// 						<label>
+	// 							<input type="checkbox" id="role_${index}" name="role" value="${role.role_Id}" />
+	// 							${role.role}
+	// 						</label>
+	// 					</div>
+	// 				`;
+	// 				$('#rolediv').append(checkboxHtml);
+	// 			});
+	// 		} else {
+	// 			$('#rolediv').html('<p>No roles found.</p>');
+	// 		}
+
+
+	// 		},
+	// 		error: function (xhr, status, error) {
+	// 			alert("Error fetching user data: " + error);
+	// 		}
+	// 	});
+	// }
+
+
+
+
+		function GetUser() {
+		$.ajax({
+			url: '@Url.Action("GetUserData", "ManageUser")',
+			type: 'GET',
+			success: function (response) {
+				debugger;
+				var data = response.data;
+				if (response.success) {
+
+		  if ($.fn.DataTable && $.fn.DataTable.isDataTable('#UserTbl')) {
+			  $('#UserTbl').DataTable().destroy();
+	      }
+
+					var table = $('#UserTbl').DataTable({
+						"dom": 'frts',
+						"paging": false, // Disable pagination
+						"scrollY": '22vh', // Set the vertical scroll height
+						"scrollCollapse": true, // Enable scrolling
+						data: data,
+						columns: [
+								{ title: "Id", data: "id" , visible: false},
+								{ title: "User Name", data: "username" },
+								// { title: "Role Name", data: "role_ID" },
+								// { title: "Role Name", data: "roles" },
+								{
+									title: "Action",
+									data: null,
+									orderable: false,
+									render: function (data, type, row) {
+										  return `<button  onclick="DeleteUser(${row.id})" data-id="${row.id}">Delete</button>`;
+									}
+								} //class="btn btn-danger btn-sm delete-btn"
+						],
+						pageLength: 10,
+						responsive: true,
+						// "order": [[0, 'asc']],
+						"headerCallback": function (thead, data, start, end, display) {
+							$(thead).find('th').css({
+								'background-color': '#4B49AC',   // Set background color to blue
+								'color': 'white'                 // Set text color to white
+							});
+						}
+					});
+
+					// Attach click event to rows
+					$('#UserTbl tbody').on('click', 'tr', function () {
+						$('#isAdmin').prop('checked', false).prop('disabled', false);
+						$('#isSupervisor').prop('checked', false).prop('disabled', false);
+						$('#isScan').prop('checked', false).prop('disabled', false);
+						$('#isRR').prop('checked', false).prop('disabled', false);
+						$('#isMaker').prop('checked', false).prop('disabled', false);
+						$('#isChecker').prop('checked', false).prop('disabled', false);
+						$('#isQC').prop('checked', false).prop('disabled', false);
+
+
+						var rowData = table.row(this).data();
+						$('#txtusername').val(rowData.username);
+						$('#txtpassword').val(rowData.password);
+						$('#isAdmin').prop('checked', rowData.isAdmin === 1);
+						$('#isSupervisor').prop('checked', rowData.isSupervisor === 1);
+						$('#isScan').prop('checked', rowData.isScan === 1);
+						$('#isRR').prop('checked', rowData.isRR === 1);
+						$('#isMaker').prop('checked', rowData.isMaker === 1);
+						$('#isChecker').prop('checked', rowData.isChecker === 1);
+						$('#isQC').prop('checked', rowData.isQc === 1);
+
+						//$('#txtrole').val(rowData.role_ID);
+						$('#UserId').val(rowData.id);
+
+						$('#BtnCreateUser').text('Update');
+
+					    if (rowData.isAdmin === 1) {
+					     document.getElementById("isAdmin").dispatchEvent(new Event('change'));
+					    }
+						if (rowData.isSupervisor === 1) {
+						 document.getElementById("isSupervisor").dispatchEvent(new Event('change'));
+					    }
+					    if (rowData.isScan === 1) {
+					     document.getElementById("isScan").dispatchEvent(new Event('change'));
+					    }
+					    if (rowData.isRR === 1) {
+					     document.getElementById("isRR").dispatchEvent(new Event('change'));
+					    }
+					    if (rowData.isMaker === 1) {
+					      document.getElementById("isMaker").dispatchEvent(new Event('change'));
+					    }
+					    if (rowData.isChecker === 1) {
+					       document.getElementById("isChecker").dispatchEvent(new Event('change'));
+					    }
+					    if (rowData.isQc === 1) {
+					    	document.getElementById("isQC").dispatchEvent(new Event('change'));
+					    }
+
+						 //   // Split the role_IDs and trim spaces
+						 // var selectedRoles = rowData.role_ID.split(',').map(function (id) {
+							// return id.trim();
+						 // });
+
+						 // // First, uncheck all checkboxes
+						 // $('input[name="role"]').prop('checked', false);
+
+						 // // Then, check only the matching ones
+						 // selectedRoles.forEach(function (roleId) {
+							// $(`input[name="role"][value="${roleId}"]`).prop('checked', true);
+						 // });
+
+					});
+
+
+				} else {
+					alert('Error in fetching user data: ' + response.message);
+				}
+			},
+			error: function (xhr, status, error) {
+				alert("Error fetching user data: " + error);
+			}
+		});
+	}
+
+
+
+
+
+
+
+	function getSelectedLocations() {
+		var selectedLocations = [];
+		var checkboxes = document.querySelectorAll('input[name="location"]:checked');
+		checkboxes.forEach(function(checkbox) {
+			selectedLocations.push(checkbox.value);
+		});
+		console.log(selectedLocations);
+		return selectedLocations;
+	}
+
+
+
+
+
+
+
+		function CreateUser() {
+			debugger;
+		var UserId = $('#UserId').val().trim();
+		var UName = $('#txtusername').val().trim();
+		var UPassword = $('#txtpassword').val().trim();
+
+		if (UName === '') {
+			Swal.fire({
+				icon: 'warning',
+				text: 'Please enter Username.'
+			}).then(() => {
+				$('#username').focus();
+			});
+			return;
+		}
+
+		if (UPassword === '') {
+			Swal.fire({
+				icon: 'warning',
+				text: 'Please enter Password.'
+			}).then(() => {
+				$('#upassword').focus();
+			});
+			return;
+		}
+
+
+		var IsAdmin = $('#isAdmin').is(':checked') ? 1 : 0;
+		var IsSupervisor = $('#isSupervisor').is(':checked') ? 1 : 0;
+		var IsScan = $('#isScan').is(':checked') ? 1 : 0;
+		var IsRR = $('#isRR').is(':checked') ? 1 : 0;
+		var IsMaker = $('#isMaker').is(':checked') ? 1 : 0;
+		var IsChecker = $('#isChecker').is(':checked') ? 1 : 0;
+		var IsQC = $('#isQC').is(':checked') ? 1 : 0;
+		var isBank = $('#isBank').is(':checked') ? 1 : 0;
+
+		var selectedLocations = getSelectedLocations().join(',');
+
+		// var isAnyRoleChecked = $('#rolediv input[type="checkbox"]:checked').length > 0;
+
+		// if (!isAnyRoleChecked) {
+		// 	Swal.fire({
+		// 		icon: 'warning',
+		// 		title: 'Role Required',
+		// 		text: 'Please select at least one role before creating the user.',
+		// 	});
+		// 	return; // Stop further execution
+		// }
+
+		// var selectedLocations = getSelectedLocations().join(',');
+
+		$.ajax({
+			url: '@Url.Action("AddUpdateUser", "ManageUser")',
+			type: 'POST',
+			data: {
+				ID: UserId,
+				UserName: UName,
+				Password: UPassword,
+				IsAdmin:IsAdmin,
+				IsSupervisor:IsSupervisor,
+				IsScan:IsScan,
+				IsRR:IsRR,
+				IsMaker:IsMaker,
+				IsChecker:IsChecker,
+				IsQC:IsQC,
+				IsBank :isBank,
+				Locations: selectedLocations
+				// Role_ID: selectedLocations
+			},
+			success: function (response) {
+				if (response.success) {
+					Swal.fire({
+						icon: 'success',
+						text: 'successfully!'
+					}).then(() => {
+						location.reload();
+					});
+				} else {
+					Swal.fire({
+						icon: 'error',
+						title: 'Error',
+						text: 'Failed to add the user.'
+					});
+				}
+			},
+			error: function () {
+				alert('An error occurred while adding the user.');
+			}
+		});
+	}
+
+
+
+		function DeleteUser(id) {
+		Swal.fire({
+			title: "Are you sure you want to delete?",
+			text: "This action cannot be undone.",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: "Yes, delete it!",
+			cancelButtonText: "No, cancel!",
+			focusCancel: true // This ensures the default focus is on "No"
+		}).then((result) => {
+			if (result.isConfirmed) {
+				Confirm_DeleteUser(id);
+			}
+		});
+	}
+
+
+	function Confirm_DeleteUser(id) {
+		$.ajax({
+			url: '@Url.Action("DeleteUser", "ManageUser")',
+			type: 'DELETE',
+			data: { userId: id },
+			success: function (response) {
+				 location.reload();
+			},
+			error: function (xhr, status, error) {
+				alert("Error deleting CPC: " + error);
+			}
+		});
+	}
+
+
+
+
+
+
+
+
+</script>
