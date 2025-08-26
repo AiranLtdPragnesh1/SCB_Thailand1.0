@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="..\build\ICS_Thailand.props" />
+</Project>
